@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Query Handling System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>University Query Handling System</h1>
+        <p>Submit your query and get instant assistance</p>
+    </div>
+
+    <div class="container">
+        <!-- Tab Navigation -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="query-tab">New Query</button>
+            <button class="tab-btn" data-tab="logs-tab">Query Logs</button>
+            <button class="tab-btn" data-tab="stats-tab">Dashboard</button>
+        </div>
+
+        <!-- ===== Tab 1: New Query ===== -->
+        <div id="query-tab" class="tab-content active">
+            <!-- Input Form -->
+            <div class="card">
+                <div class="card-title">Submit a Query</div>
+                <div class="form-group">
+                    <label for="student-name">Student Name</label>
+                    <input type="text" id="student-name" placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label for="query-text">Your Query</label>
+                    <textarea id="query-text" placeholder="Describe your question or issue (e.g., How do I apply for admission? / When are placements? / I have an exam issue)"></textarea>
+                </div>
+                <button class="btn btn-primary" id="submit-btn" onclick="submitQuery()">
+                    Submit Query
+                </button>
+            </div>
+
+            <!-- Result Section -->
+            <div id="result-section" class="result-section">
+                <!-- Ticket Banner -->
+                <div class="ticket-banner">
+                    <div>
+                        <div style="font-size:0.8rem;opacity:0.8;">Ticket ID</div>
+                        <div id="res-ticket-id" class="ticket-id">-</div>
+                    </div>
+                    <div id="res-ticket-status" class="ticket-status">OPEN</div>
+                </div>
+
+                <!-- Classification + Routing -->
+                <div class="result-grid">
+                    <!-- Classification -->
+                    <div class="result-card">
+                        <h4>Classification</h4>
+                        <div class="label-value">
+                            <span class="label">Category</span>
+                            <span class="value" id="res-category">-</span>
+                        </div>
+                        <div class="label-value">
+                            <span class="label">Confidence</span>
+                            <span class="value" id="res-confidence">-</span>
+                        </div>
+                        <div class="label-value">
+                            <span class="label">Matched Keywords</span>
+                            <span class="value" id="res-keywords">-</span>
+                        </div>
+                    </div>
+
+                    <!-- Routing -->
+                    <div class="result-card">
+                        <h4>Routing</h4>
+                        <div class="label-value">
+                            <span class="label">Department</span>
+                            <span class="value" id="res-department">-</span>
+                        </div>
+                        <div class="label-value">
+                            <span class="label">Assigned To</span>
+                            <span class="value" id="res-assigned">-</span>
+                        </div>
+                        <div class="label-value">
+                            <span class="label">Priority</span>
+                            <span id="res-priority" class="badge badge-gray">-</span>
+                        </div>
+                        <div class="label-value">
+                            <span class="label">Email</span>
+                            <span class="value" id="res-email">-</span>
+                        </div>
+                        <div class="label-value">
+                            <span class="label">Phone</span>
+                            <span class="value" id="res-phone">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generated Response -->
+                <div class="card" style="margin-top:16px;">
+                    <div class="card-title">Generated Response</div>
+                    <div class="response-box">
+                        <div class="greeting" id="res-greeting">-</div>
+                        <div class="answer" id="res-answer">-</div>
+
+                        <div id="res-faqs" style="margin-bottom:16px;"></div>
+
+                        <div class="next-steps">
+                            <h5>Next Steps</h5>
+                            <ul id="res-steps"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Tab 2: Query Logs ===== -->
+        <div id="logs-tab" class="tab-content">
+            <div class="card">
+                <div class="card-title">Query Log (CRM Records)</div>
+                <div class="filter-group">
+                    <button class="filter-btn active" data-status="" onclick="filterLogs('', this)">All</button>
+                    <button class="filter-btn" data-status="open" onclick="filterLogs('open', this)">Open</button>
+                    <button class="filter-btn" data-status="resolved" onclick="filterLogs('resolved', this)">Resolved</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ticket ID</th>
+                                <th>Student</th>
+                                <th>Query</th>
+                                <th>Category</th>
+                                <th>Department</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logs-body">
+                            <tr><td colspan="8" class="empty-state">
+                                <div class="icon">&#128203;</div>
+                                <p>No queries logged yet. Submit a query to get started!</p>
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Tab 3: Dashboard ===== -->
+        <div id="stats-tab" class="tab-content">
+            <div class="card">
+                <div class="card-title">Dashboard</div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="stat-total">0</div>
+                        <div class="stat-label">Total Queries</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="stat-open" style="color:#f59e0b;">0</div>
+                        <div class="stat-label">Open</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="stat-resolved" style="color:#0d9488;">0</div>
+                        <div class="stat-label">Resolved</div>
+                    </div>
+                </div>
+
+                <div class="card-title" style="margin-top:20px;">Queries by Category</div>
+                <div id="stats-categories">
+                    <p class="empty-state">No data yet.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
